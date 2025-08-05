@@ -1,0 +1,207 @@
+<?xml version='1.0'?>
+
+<robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="cameraSize" value="0.05"/>
+  <xacro:property name="cameraMass" value="0.1"/>
+
+  <xacro:property name="imuSize" value="0.01"/>
+
+  <xacro:include filename="$(find mp_sem3)/urdf/rover/plugins.gazebo" />
+  <xacro:include filename="$(find mp_sem3)/urdf/rover/materials.xacro" />
+  
+  <link name='base_link'>
+    <pose>0 0 0 0 0 0</pose>
+
+    <inertial>
+      <mass value="15"/>
+      <origin xyz="0 0 0" rpy=" 0 0 0"/>
+      <inertia
+        ixx="0.019531" ixy="0.0" ixz="0.0"
+        iyy="0.051531" iyz="0.0"
+        izz="0.068"/>
+    </inertial>
+
+    <collision name='base_link_collision'>
+      <origin xyz="0.0 0 0" rpy=" 0 0 0"/>
+      <geometry>
+        <box size=".20 .12 .035"/>
+      </geometry>
+    </collision>
+
+    <visual name='base_link_visual'>
+      <origin xyz="0 0 0" rpy=" 0 0 0"/>
+      <geometry>
+        <box size=".20 .12 .035"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <link name="caster">
+    <collision>
+        <origin xyz="0 0 0" rpy=" 0 0 0"/>
+        <geometry>
+          <sphere radius="0.0175"/>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <slip1>1.0</slip1>
+              <slip2>1.0</slip2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+
+      <visual>
+        <origin xyz="0 0 0" rpy=" 0 0 0"/>
+        <geometry>
+          <sphere radius="0.0175"/>
+        </geometry>
+      </visual>
+
+      <inertial>
+      <mass value="1e-6"/>
+      <origin xyz="0 0 0" rpy=" 0 0 0"/>
+      <inertia
+        ixx="0" ixy="0.0" ixz="0.0"
+        iyy="0" iyz="0.0"
+        izz="0"/>
+      </inertial>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <origin xyz="-0.065 0 -.0175" rpy="0 0 0"/>
+    <child link="caster"/>
+    <parent link="base_link"/>
+  </joint>
+
+
+  <link name="left_wheel">
+
+    <collision name="left_wheel_collision">
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.01"/>
+      </geometry>
+    </collision>
+
+    <visual name="left_wheel_visual">
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.01"/>
+      </geometry>
+    </visual>
+
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <mass value="0.1"/>
+      <inertia
+        ixx="3.4E-05" ixy="0.0" ixz="0.0"
+        iyy="3.4E-05" iyz="0.0"
+        izz="6.1E-05"/>
+    </inertial>
+
+  </link>
+
+  <link name="right_wheel">
+    <collision name="right_wheel_collision">
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.01"/>
+      </geometry>
+    </collision>
+
+    <visual name="right_wheel_visual">
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.01"/>
+      </geometry>
+    </visual>
+
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 1.5707 1.5707"/>
+      <mass value="0.1"/>
+      <inertia
+        ixx="3.4E-05" ixy="0.0" ixz="0.0"
+        iyy="3.4E-05" iyz="0.0"
+        izz="6.1E-05"/>
+    </inertial>
+  </link>
+
+  <joint type="continuous" name="left_wheel_hinge">
+    <origin xyz="0.065 0.075 0" rpy="0 0 0"/>
+    <child link="left_wheel"/>
+    <parent link="base_link"/>
+    <axis xyz="0 1 0" rpy="0 0 0"/>
+    <joint_properties damping="0" friction="0"/>
+  </joint>
+
+  <joint type="continuous" name="right_wheel_hinge">
+    <origin xyz="0.065 -0.075 0" rpy="0 0 0"/>
+    <child link="right_wheel"/>
+    <parent link="base_link"/>
+    <axis xyz="0 1 0" rpy="0 0 0"/>
+    <joint_properties damping="0" friction="0"/>
+  </joint>
+
+  <link name="imu">
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.12 0.01"/>
+      </geometry>
+    </collision>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.12 0.01"/>
+      </geometry>
+    </visual>
+
+    <inertial>
+      <mass value="1e-5" />
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <axis xyz="0 0 0" />
+    <origin xyz="0 0 0.025" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="imu"/>
+  </joint>
+
+
+  <joint name="rplidar_joint" type="fixed">
+    <axis xyz="0 1 0" />
+    <origin xyz="0 0 .05" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="rplidar"/>
+  </joint>
+
+  <link name="rplidar">
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707 0 4.71"/>
+      <geometry>
+        <mesh filename="package:/ mp_sem3/meshes/rplidar.dae" scale="0.0005 0.0005 0.0005" />
+      </geometry>
+    </collision>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707 0 4.71"/>
+      <geometry>
+        <mesh filename="package:/ mp_sem3/meshes/rplidar.dae" scale="0.0005 0.0005 0.0005" />
+      </geometry>
+    </visual>
+
+    <inertial>
+      <mass value="1e-5" />
+      <origin xyz="0 0 0" rpy="1.5707 0 4.71"/>
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+    </inertial>
+  </link>
+
+</robot>

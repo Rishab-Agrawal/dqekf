@@ -1,0 +1,4 @@
+encoder:
+    ticks_per_rotation: 2400
+    base_width: 0.15
+    wheel_radius: 0.035

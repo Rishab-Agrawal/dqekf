@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- Visualize in Rviz   -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(find mp_sem3)/rviz/visualize.rviz"/>
+
+</launch>

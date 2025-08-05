@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- List all args -->
+  <arg name="world" default="$(find gazebo_ros)/launch/empty_world.launch"/> 
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>  
+  <arg name="x" default="0"/>
+  <arg name="y" default="0"/>
+  <arg name="z" default="0.035"/>
+  
+  <!-- Run the gazebo simulation -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
+    <arg name="debug" value="$(arg debug)"/>
+  </include>
+
+  <!-- Load dimension parameters for encoder system -->
+  <rosparam command="load" file="$(find mp_sem3)/param/rover/description.yaml"/>
+
+  <!-- Load robot description -->
+  <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find mp_sem3)/urdf/rover/robot.xacro'"/>
+
+  <!-- Send fake joint values -->
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="False"/>
+  </node>
+
+  <!-- Combine joint values -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+  
+  <!-- Spawn the robot in the world -->
+  <node name="mybot_spawn" pkg="gazebo_ros" type="spawn_model" output="screen" args="-urdf -param robot_description -model robot -x $(arg x) -y $(arg y) -z $(arg z)"/>
+
+  <!-- Transform for true odom from gazebo -->
+  <node pkg="tf" type="static_transform_publisher" name="true_odom_map_broadcaster" args="0 0 0 0 0 0 /map /true_odom 100" />
+  <node pkg="tf" type="static_transform_publisher" name="calculated_odom_map_broadcaster1" args="0 0 0 0 0 0 /map /calculated_odom 100" />
+  <!-- <node pkg="tf" type="static_transform_publisher" name="calculated_odom_map_broadcaster2" args="0 0 0 0 0 0 /calculated_odom /dummy_link_1 100" /> -->
+  <node pkg="tf" type="static_transform_publisher" name="filtered_odom_map_broadcaster" args="0 0 0 0 0 0 /map /filtered_odom 100" />
+
+  <!-- Encoder tick publisher for odometry -->
+  <node name="encoder_publisher" pkg="mp_sem3" type="encoder_publisher.py" output="screen"/>
+  
+  <!-- Node to publish odom calculated from encoder -->
+  <node name="odom_publisher" pkg="mp_sem3" type="odom_publisher.py" output="screen"/>
+
+</launch>
