@@ -33,7 +33,8 @@ This repository contains the code for a robotics project that implements state e
 ---
 
 ## Project Paper Draft
-This is an For a detailed explanation of the methodology, dual quaternion math, and results:
+
+For a detailed explanation of the methodology, dual quaternion math, and results:
 [Draft Paper (PDF)](./dqekf_paper_draft.pdf)
 
 ---
